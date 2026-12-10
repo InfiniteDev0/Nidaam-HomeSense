@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph Client["Client tier"]
+        Browser["Web browser<br/>HTML5, CSS3, JavaScript"]
+    end
+
+    subgraph App["Application tier"]
+        subgraph Next["Next.js storefront and admin portal :3030"]
+            Pages["Server-rendered pages<br/>store and admin"]
+            Actions["Server actions<br/>forms, cart, checkout, admin tasks"]
+            ApiClient["API client<br/>forwards JWT, visit and device keys"]
+        end
+        subgraph Java["Spring Boot REST API, loopback :8090"]
+            Controllers["REST controllers + JWT filter"]
+            Services["Services<br/>RBAC, catalogue, cart, checkout, orders, retention"]
+            MlClient["MlServiceClient<br/>RestTemplate + HMAC signing"]
+        end
+        subgraph Python["FastAPI ML microservice, loopback :8001"]
+            Api["/predict-churn, /get-recommendations,<br/>/similar-items, /model-metrics, /retrain"]
+            Models["churn_model.pkl, recommender.pkl"]
+            Pipeline["data_cleaning, feature_engineering,<br/>train_churn, train_recommender"]
+        end
+    end
+
+    subgraph Data["Data tier"]
+        MySQL[("MySQL<br/>credentials, orders, payments, churn scores, offers")]
+        Mongo[("MongoDB<br/>products, reviews, clickstream")]
+    end
+
+    Browser -- "HTTP, http-only token cookie" --> Pages
+    Browser -- "Form posts" --> Actions
+    Pages --> ApiClient
+    Actions --> ApiClient
+    ApiClient -- "REST, Bearer JWT" --> Controllers
+    Controllers --> Services
+    Services --> MlClient
+    MlClient -- "Signed internal REST" --> Api
+    Api --> Models
+    Pipeline --> Models
+    Services -- "JPA, nidaam_app account" --> MySQL
+    Services -- "Spring Data" --> Mongo
+    Pipeline -- "Read-only nidaam_ml account" --> MySQL
+    Pipeline --> Mongo
+    Api -- "Read-only" --> MySQL
+    Api --> Mongo

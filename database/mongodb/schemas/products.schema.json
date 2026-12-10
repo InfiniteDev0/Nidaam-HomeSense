@@ -1,0 +1,32 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Product catalogue document",
+    "required": ["_id", "name", "category", "categoryName", "type", "typeName", "price", "stock", "active", "createdAt", "updatedAt"],
+    "properties": {
+      "_id": { "bsonType": "string", "description": "SKU, referenced by MySQL cart_items and order_items" },
+      "name": { "bsonType": "string", "minLength": 2, "maxLength": 160 },
+      "category": { "bsonType": "string", "description": "categories._id" },
+      "categoryName": { "bsonType": "string" },
+      "type": { "bsonType": "string", "description": "Type code inside the category; also selects the product artwork" },
+      "typeName": { "bsonType": "string" },
+      "style": { "bsonType": "string" },
+      "material": { "bsonType": "string" },
+      "colorName": { "bsonType": "string" },
+      "artMain": { "bsonType": "string", "pattern": "^[0-9a-fA-F]{6}$" },
+      "artAccent": { "bsonType": "string", "pattern": "^[0-9a-fA-F]{6}$" },
+      "description": { "bsonType": "string" },
+      "tags": { "bsonType": "array", "items": { "bsonType": "string" } },
+      "price": { "bsonType": ["double", "decimal", "int"], "minimum": 0 },
+      "stock": { "bsonType": ["int", "long"], "minimum": 0, "description": "Atomically decremented at checkout" },
+      "lowStockThreshold": { "bsonType": ["int", "long"], "minimum": 0 },
+      "specs": { "bsonType": "object", "description": "Free-form specification name to value" },
+      "ratingAvg": { "bsonType": ["double", "int"], "minimum": 0, "maximum": 5 },
+      "ratingCount": { "bsonType": ["int", "long"], "minimum": 0 },
+      "soldCount": { "bsonType": ["int", "long"], "minimum": 0 },
+      "active": { "bsonType": "bool" },
+      "createdAt": { "bsonType": "date" },
+      "updatedAt": { "bsonType": "date" }
+    }
+  }
+}

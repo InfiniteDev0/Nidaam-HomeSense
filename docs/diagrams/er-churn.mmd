@@ -1,0 +1,51 @@
+erDiagram
+    SCORING_RUNS ||--o{ CHURN_PREDICTIONS : produces
+    USERS ||--o{ CHURN_PREDICTIONS : "scored in"
+    RETENTION_CAMPAIGNS ||--o{ PROMO_OFFERS : issues
+    USERS ||--o{ PROMO_OFFERS : receives
+
+    USERS {
+        bigint id PK
+        varchar email UK
+    }
+    SCORING_RUNS {
+        bigint id PK
+        varchar model_version
+        varchar triggered_by
+        varchar status
+        int customers_scored
+        int high_count
+        int medium_count
+        int low_count
+        int offers_created
+    }
+    CHURN_PREDICTIONS {
+        bigint id PK
+        bigint run_id FK
+        bigint user_id FK
+        decimal probability
+        varchar risk_level
+        int days_inactive
+        text top_factors
+        datetime scored_at
+    }
+    RETENTION_CAMPAIGNS {
+        bigint id PK
+        varchar name
+        varchar target_risk
+        int discount_percent
+        int valid_days
+        varchar trigger_type
+        bigint created_by FK
+        int recipients_count
+    }
+    PROMO_OFFERS {
+        bigint id PK
+        varchar code UK
+        bigint user_id FK
+        bigint campaign_id FK
+        int discount_percent
+        varchar status
+        datetime expires_at
+        bigint order_id FK
+    }

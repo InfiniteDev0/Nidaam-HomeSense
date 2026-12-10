@@ -1,0 +1,87 @@
+server:
+  port: ${API_PORT:8090}
+  address: ${API_HOST:127.0.0.1}
+  compression:
+    enabled: true
+    min-response-size: 1KB
+    mime-types: application/json
+  error:
+    whitelabel:
+      enabled: false
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: nidaam-homesense-api
+  config:
+    # Lets IDE runs read the same settings that manage.py passes through the environment.
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:nidaam_homesense}?allowPublicKeyRetrieval=true&useSSL=false&connectionTimeZone=UTC&rewriteBatchedStatements=true
+    username: ${MYSQL_APP_USER}
+    password: ${MYSQL_APP_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://127.0.0.1:27017}
+      database: ${MONGODB_DATABASE:nidaam_homesense}
+  cache:
+    type: caffeine
+    cache-names: categories,catalogTags,dashboard
+    caffeine:
+      spec: maximumSize=200,expireAfterWrite=60s
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 40MB
+  jackson:
+    default-property-inclusion: always
+    serialization:
+      write-dates-as-timestamps: false
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/ui
+    tags-sorter: alpha
+
+homesense:
+  # Product photos: the project's photos folder (manage.py passes its full path).
+  photos:
+    dir: ${PHOTOS_DIR:../photos}
+  jwt:
+    secret: ${JWT_SECRET}
+    lifetime: 8h
+  ml:
+    base-url: http://${ML_SERVICE_HOST:127.0.0.1}:${ML_SERVICE_PORT:8001}
+    secret: ${ML_SERVICE_SECRET}
+    connect-timeout: 300ms
+    # Storefront calls fail fast and fall back, so a slow model never slows a page.
+    read-timeout: 900ms
+    # Batch scoring and retraining control calls can legitimately take longer.
+    batch-read-timeout: 180s
+  churn:
+    # Nightly scoring at 02:30 server time.
+    cron: "0 30 2 * * *"
+    batch-size: 500
+  recommendations:
+    cache-seconds: 60
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: ERROR
+    # Two Spring Data stores share one package, which produces harmless startup notes.
+    org.springframework.data.repository.config: WARN

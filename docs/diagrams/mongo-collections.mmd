@@ -1,0 +1,51 @@
+erDiagram
+    CATEGORIES ||--o{ PRODUCTS : classifies
+    PRODUCTS ||--o{ REVIEWS : receives
+    PRODUCTS ||--o{ CLICKSTREAM_EVENTS : "appears in"
+
+    CATEGORIES {
+        string _id PK "living-room"
+        string name
+        string blurb
+        int sortOrder
+        array types "code and name"
+    }
+    PRODUCTS {
+        string _id PK "SKU"
+        string name
+        string category FK
+        string type
+        string style
+        string material
+        array tags
+        double price
+        int stock "Atomic decrement"
+        int lowStockThreshold
+        object specs "Free-form"
+        double ratingAvg
+        int ratingCount
+        int soldCount
+        bool active
+    }
+    REVIEWS {
+        objectId _id PK
+        string productId FK
+        long userId "MySQL users.id"
+        string authorName
+        int rating "1 to 5"
+        string title
+        string body
+        bool verifiedPurchase
+        date createdAt
+    }
+    CLICKSTREAM_EVENTS {
+        objectId _id PK
+        long userId "Null if anonymous"
+        string sessionId
+        string eventType
+        string productId FK
+        string category
+        string query
+        string deviceType
+        date ts
+    }

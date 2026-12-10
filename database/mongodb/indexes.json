@@ -1,0 +1,23 @@
+{
+  "products": [
+    { "keys": { "category": 1, "type": 1, "price": 1 }, "options": { "name": "category_type_price" } },
+    { "keys": { "tags": 1 }, "options": { "name": "tags" } },
+    { "keys": { "active": 1, "soldCount": -1 }, "options": { "name": "active_sold" } },
+    { "keys": { "stock": 1 }, "options": { "name": "stock" } },
+    {
+      "keys": { "name": "text", "description": "text", "tags": "text", "material": "text", "style": "text", "typeName": "text" },
+      "options": { "name": "catalog_text", "weights": { "name": 10, "tags": 5, "typeName": 5, "style": 3, "material": 3, "description": 1 } }
+    }
+  ],
+  "reviews": [
+    { "keys": { "productId": 1, "createdAt": -1 }, "options": { "name": "product_recent" } },
+    { "keys": { "productId": 1, "userId": 1 }, "options": { "name": "one_review_per_customer", "unique": true } }
+  ],
+  "clickstream_events": [
+    { "keys": { "userId": 1, "ts": -1 }, "options": { "name": "user_recent" } },
+    { "keys": { "userId": 1, "sessionId": 1 }, "options": { "name": "user_session" } },
+    { "keys": { "ts": -1 }, "options": { "name": "recent" } },
+    { "keys": { "productId": 1, "eventType": 1 }, "options": { "name": "product_event" } }
+  ],
+  "categories": []
+}

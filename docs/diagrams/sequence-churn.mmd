@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor A as Administrator
+    participant N as Next.js admin
+    participant W as Spring Boot API
+    participant ML as ML service
+    participant M as MySQL
+    participant G as MongoDB
+    actor C as Customer
+
+    alt Manual run
+        A->>N: Press Score customers now
+        N->>W: POST /api/admin/churn/score (admin JWT)
+    else Nightly schedule
+        W->>W: Cron fires at 02:30
+    end
+    W->>M: Create scoring run (RUNNING)
+    loop Batches of 500 customers
+        W->>ML: Signed POST /predict-churn (customer ids)
+        ML->>M: Read profiles, devices, orders (read-only account)
+        ML->>G: Read sessions and reviews
+        ML->>ML: Clean, build features, predict, explain
+        ML-->>W: Probability, risk level, top reasons
+        W->>M: Batch insert predictions
+    end
+    W->>M: Mark run COMPLETED with band counts
+    opt Automation on
+        W->>M: Issue offers to flagged customers outside the cooldown
+    end
+    A->>N: Open /admin/churn?risk=HIGH
+    N->>W: GET /api/admin/churn?risk=HIGH
+    W->>M: Page of latest scores
+    W-->>N: At-risk customers with reasons
+    N-->>A: Churn table
+    A->>N: Send alert (selected customers, discount)
+    N->>W: POST /api/admin/churn/campaigns
+    W->>M: Create campaign and personal offers
+    C->>N: GET /
+    N->>W: GET /api/home (customer JWT)
+    N-->>C: Discount alert and personal code

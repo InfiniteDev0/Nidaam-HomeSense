@@ -1,0 +1,37 @@
+flowchart TB
+    Browser["Client tier: web browser<br/>HTML5, CSS3, JavaScript"]
+
+    subgraph Next["Next.js storefront and admin portal"]
+        direction TB
+        Pages["Server-rendered pages and server actions"]
+        ApiClient["API client: forwards the sign-in token"]
+        Pages --> ApiClient
+    end
+
+    subgraph Java["Spring Boot REST API"]
+        direction TB
+        Controllers["REST controllers and JWT filter"]
+        Services["Services: access control, catalogue,<br/>cart, checkout, orders, retention"]
+        MlClient["MlServiceClient:<br/>RestTemplate with HMAC signing"]
+        Controllers --> Services --> MlClient
+    end
+
+    subgraph Python["FastAPI ML microservice (loopback only)"]
+        direction TB
+        Api["predict-churn, get-recommendations,<br/>similar-items, model-metrics, retrain"]
+        Models["churn_model.pkl, recommender.pkl"]
+        Pipeline["Cleaning, features, training"]
+        Api --> Models
+        Pipeline --> Models
+    end
+
+    MySQL[("MySQL: credentials, orders, payments,<br/>churn scores, offers")]
+    Mongo[("MongoDB: products,<br/>reviews, clickstream")]
+
+    Browser -- "HTTP with an http-only token cookie" --> Pages
+    ApiClient -- "REST with a Bearer JWT" --> Controllers
+    MlClient -- "Signed internal REST" --> Api
+    Services --> MySQL
+    Services --> Mongo
+    Api -- "Read-only" --> MySQL
+    Api --> Mongo

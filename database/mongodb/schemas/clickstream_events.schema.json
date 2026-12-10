@@ -1,0 +1,19 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Clickstream behaviour event",
+    "required": ["sessionId", "eventType", "ts"],
+    "properties": {
+      "userId": { "bsonType": ["long", "int", "null"], "description": "MySQL users.id; null for anonymous visitors" },
+      "sessionId": { "bsonType": "string" },
+      "eventType": {
+        "enum": ["PAGE_VIEW", "PRODUCT_VIEW", "SEARCH", "ADD_TO_CART", "REMOVE_FROM_CART", "WISHLIST_ADD", "WISHLIST_REMOVE", "PURCHASE", "LOGIN"]
+      },
+      "productId": { "bsonType": ["string", "null"] },
+      "category": { "bsonType": ["string", "null"] },
+      "query": { "bsonType": ["string", "null"] },
+      "deviceType": { "bsonType": ["string", "null"] },
+      "ts": { "bsonType": "date" }
+    }
+  }
+}

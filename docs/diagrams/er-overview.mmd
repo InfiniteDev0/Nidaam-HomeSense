@@ -1,0 +1,17 @@
+erDiagram
+    USERS ||--o| CUSTOMER_PROFILES : has
+    USERS ||--o{ USER_PREFERRED_CATEGORIES : states
+    USERS ||--o{ USER_DEVICES : "signs in from"
+    USERS ||--o| CUSTOMER_METRICS : accumulates
+    USERS ||--o| CARTS : owns
+    CARTS ||--o{ CART_ITEMS : contains
+    USERS ||--o{ ORDERS : places
+    ORDERS ||--|{ ORDER_ITEMS : includes
+    ORDERS ||--|| PAYMENTS : "is paid by"
+    USERS ||--o{ WISHLIST_ITEMS : saves
+    SCORING_RUNS ||--o{ CHURN_PREDICTIONS : produces
+    USERS ||--o{ CHURN_PREDICTIONS : "scored in"
+    RETENTION_CAMPAIGNS ||--o{ PROMO_OFFERS : issues
+    USERS ||--o{ PROMO_OFFERS : receives
+    ORDERS |o--o| PROMO_OFFERS : redeems
+    USERS |o--o{ RETENTION_CAMPAIGNS : creates

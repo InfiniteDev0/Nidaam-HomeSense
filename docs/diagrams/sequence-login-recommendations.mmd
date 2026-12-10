@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant N as Next.js
+    participant W as Spring Boot API
+    participant M as MySQL
+    participant ML as ML service
+    participant G as MongoDB
+
+    C->>N: Submit sign-in form (server action)
+    N->>W: POST /api/auth/login (email, password, device key)
+    W->>M: Find user and verify BCrypt hash
+    alt Credentials valid
+        W->>M: Reset failed attempts, upsert device
+        W-->>N: Signed JWT (8 hours)
+        N-->>C: Set http-only cookie, redirect home
+    else Invalid, or fifth failure
+        W->>M: Increment attempts or lock for 15 minutes
+        W-->>N: 401 or 423 with a message
+        N-->>C: Form shows the message
+    end
+    C->>N: GET /
+    N->>W: GET /api/home (Bearer JWT)
+    N-->>C: Home page streams first, shelf placeholder shown
+    N->>W: GET /api/recommendations (Bearer JWT)
+    alt Feed cached (60 seconds)
+        W-->>N: Cached feed
+    else Not cached
+        W->>ML: Signed POST /get-recommendations (900 ms limit)
+        ML->>G: Latest 200 behaviour events (indexed)
+        G-->>ML: Events
+        ML-->>W: Ranked product ids and reasons
+        W->>G: Load products, drop inactive or sold out
+        W-->>N: Recommended For You feed
+    end
+    N-->>C: Carousel streams into the page
+    Note over W,ML: If the service fails or times out, the feed is best sellers

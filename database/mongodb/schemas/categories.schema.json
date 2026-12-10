@@ -1,0 +1,25 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Category taxonomy document",
+    "required": ["_id", "name", "sortOrder", "types"],
+    "properties": {
+      "_id": { "bsonType": "string", "description": "URL-safe code, e.g. living-room" },
+      "name": { "bsonType": "string" },
+      "blurb": { "bsonType": "string" },
+      "sortOrder": { "bsonType": ["int", "long"] },
+      "types": {
+        "bsonType": "array",
+        "minItems": 1,
+        "items": {
+          "bsonType": "object",
+          "required": ["code", "name"],
+          "properties": {
+            "code": { "bsonType": "string" },
+            "name": { "bsonType": "string" }
+          }
+        }
+      }
+    }
+  }
+}

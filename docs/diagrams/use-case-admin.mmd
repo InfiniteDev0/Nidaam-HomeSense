@@ -1,0 +1,22 @@
+flowchart LR
+    Admin(["Administrator"])
+    Scheduler(["Nightly scheduler"])
+
+    subgraph AdminPortal["Administrator Portal"]
+        direction TB
+        UC20(["View business dashboard"])
+        UC21(["Monitor churn risk scores"])
+        UC22(["Filter at-risk customers"])
+        UC23(["Send a retention alert"])
+        UC24(["Configure automated retention"])
+        UC25(["Manage products, prices and stock"])
+        UC26(["View model metrics and health"])
+        UC27(["Retrain models"])
+        UC28(["Score customers"])
+        UC29(["Deliver or cancel orders"])
+        UC30(["View a customer's history and risk"])
+    end
+
+    Admin --> UC20 & UC21 & UC22 & UC23 & UC24 & UC25 & UC26 & UC27 & UC28 & UC29 & UC30
+    Scheduler --> UC28
+    UC28 -. "when automation is on" .-> UC23

@@ -1,0 +1,151 @@
+erDiagram
+    USERS ||--o| CUSTOMER_PROFILES : has
+    USERS ||--o{ USER_PREFERRED_CATEGORIES : states
+    USERS ||--o{ USER_DEVICES : "signs in from"
+    USERS ||--o| CUSTOMER_METRICS : accumulates
+    USERS ||--o| CARTS : owns
+    CARTS ||--o{ CART_ITEMS : contains
+    USERS ||--o{ ORDERS : places
+    ORDERS ||--|{ ORDER_ITEMS : includes
+    ORDERS ||--|| PAYMENTS : "is paid by"
+    USERS ||--o{ WISHLIST_ITEMS : saves
+    SCORING_RUNS ||--o{ CHURN_PREDICTIONS : produces
+    USERS ||--o{ CHURN_PREDICTIONS : "is scored by"
+    RETENTION_CAMPAIGNS ||--o{ PROMO_OFFERS : issues
+    USERS ||--o{ PROMO_OFFERS : receives
+    ORDERS |o--o| PROMO_OFFERS : redeems
+    USERS |o--o{ RETENTION_CAMPAIGNS : creates
+
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar password_hash "BCrypt"
+        varchar full_name
+        varchar role "CUSTOMER or ADMIN"
+        boolean enabled
+        int failed_login_attempts
+        datetime locked_until
+        datetime created_at
+        datetime last_login_at
+    }
+    CUSTOMER_PROFILES {
+        bigint user_id PK, FK
+        varchar gender
+        date date_of_birth
+        varchar marital_status
+        varchar phone
+        varchar address_line
+        varchar city
+    }
+    USER_PREFERRED_CATEGORIES {
+        bigint user_id PK, FK
+        varchar category PK
+    }
+    USER_DEVICES {
+        bigint id PK
+        bigint user_id FK
+        char device_key_hash "SHA-256"
+        varchar device_type
+        varchar browser
+        varchar os
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+    CUSTOMER_METRICS {
+        bigint user_id PK, FK
+        int total_orders
+        decimal total_spent
+        decimal avg_order_value
+        int offers_redeemed
+        datetime last_order_at
+    }
+    CARTS {
+        bigint id PK
+        bigint user_id FK, UK
+    }
+    CART_ITEMS {
+        bigint id PK
+        bigint cart_id FK
+        varchar product_id "MongoDB product"
+        int quantity
+    }
+    ORDERS {
+        bigint id PK
+        varchar order_number UK
+        bigint user_id FK
+        varchar status
+        decimal subtotal
+        decimal discount_amount
+        decimal shipping_fee
+        decimal total
+        varchar promo_code
+        varchar payment_method "Simulated"
+        datetime placed_at
+        datetime delivered_at
+        datetime cancelled_at
+    }
+    ORDER_ITEMS {
+        bigint id PK
+        bigint order_id FK
+        varchar product_id "MongoDB product"
+        varchar product_name
+        varchar category
+        decimal unit_price
+        int quantity
+        decimal line_total
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint order_id FK, UK
+        varchar method "Simulated"
+        varchar status "PENDING, PAID, REFUNDED or VOIDED"
+        decimal amount
+        varchar reference UK
+        datetime created_at
+        datetime updated_at
+    }
+    WISHLIST_ITEMS {
+        bigint user_id PK, FK
+        varchar product_id PK "MongoDB product"
+        datetime added_at
+    }
+    SCORING_RUNS {
+        bigint id PK
+        varchar model_version
+        varchar triggered_by
+        varchar status
+        int customers_scored
+        int high_count
+        int medium_count
+        int low_count
+        int offers_created
+    }
+    CHURN_PREDICTIONS {
+        bigint id PK
+        bigint run_id FK
+        bigint user_id FK
+        decimal probability
+        varchar risk_level
+        text top_factors "JSON reasons"
+        datetime scored_at
+    }
+    RETENTION_CAMPAIGNS {
+        bigint id PK
+        varchar name
+        varchar target_risk
+        int discount_percent
+        int valid_days
+        varchar trigger_type
+        bigint created_by FK
+        int recipients_count
+    }
+    PROMO_OFFERS {
+        bigint id PK
+        varchar code UK
+        bigint user_id FK
+        bigint campaign_id FK
+        int discount_percent
+        varchar status
+        datetime expires_at
+        bigint order_id FK
+    }

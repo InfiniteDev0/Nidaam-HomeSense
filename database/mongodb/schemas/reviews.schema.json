@@ -1,0 +1,17 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "title": "Product review document",
+    "required": ["productId", "userId", "authorName", "rating", "createdAt"],
+    "properties": {
+      "productId": { "bsonType": "string", "description": "products._id" },
+      "userId": { "bsonType": ["long", "int"], "description": "MySQL users.id" },
+      "authorName": { "bsonType": "string" },
+      "rating": { "bsonType": ["int", "long"], "minimum": 1, "maximum": 5 },
+      "title": { "bsonType": "string", "maxLength": 120 },
+      "body": { "bsonType": "string", "maxLength": 2000 },
+      "verifiedPurchase": { "bsonType": "bool" },
+      "createdAt": { "bsonType": "date" }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant N as Next.js
+    participant W as Spring Boot API
+    participant M as MySQL
+    participant G as MongoDB
+
+    C->>N: Place order (server action)
+    N->>W: POST /api/checkout (Bearer JWT, delivery, payment method, optional code)
+    W->>M: BEGIN, lock cart row (SELECT FOR UPDATE)
+    W->>M: Check the offer belongs to the customer and has not expired
+    loop Each cart line
+        W->>G: Reserve: decrement stock only if stock >= quantity
+        alt Reserved
+            G-->>W: 1 document modified
+        else Sold out
+            G-->>W: 0 documents modified
+            W->>G: Return every earlier reservation
+            W->>M: ROLLBACK
+            W-->>N: 409 with a message
+            N-->>C: Back to the cart with the message
+        end
+    end
+    W->>M: Insert order, lines and payment, redeem offer, update customer_metrics, clear cart
+    W->>M: COMMIT
+    W-)G: Log PURCHASE events (asynchronous)
+    W-->>N: 201 with the order number
+    N-->>C: Redirect to the order confirmation
+    Note over W,G: Any failure before COMMIT also returns all reserved stock

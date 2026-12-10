@@ -1,0 +1,43 @@
+flowchart LR
+    Guest(["Visitor"])
+    Customer(["Customer"])
+    Admin(["Administrator"])
+    Scheduler(["Nightly scheduler"])
+
+    subgraph Portal["End-User Portal"]
+        UC1(["Browse catalogue by room, price and tags"])
+        UC2(["Search products"])
+        UC3(["View product details, stock and ratings"])
+        UC4(["View similar items"])
+        UC5(["Register"])
+        UC6(["Sign in"])
+        UC7(["View Recommended For You"])
+        UC8(["Manage profile, devices and preferences"])
+        UC9(["Manage cart"])
+        UC10(["Simulate checkout"])
+        UC11(["View order history"])
+        UC12(["Write a verified review"])
+        UC13(["Redeem a discount alert"])
+        UC14(["Save items to a wishlist"])
+    end
+
+    subgraph AdminPortal["Administrator Portal"]
+        UC20(["View business dashboard"])
+        UC21(["Monitor churn risk scores"])
+        UC22(["Filter at-risk customers"])
+        UC23(["Send a retention alert"])
+        UC24(["Configure automated retention"])
+        UC25(["Manage products, prices and stock"])
+        UC26(["View model metrics and health"])
+        UC27(["Retrain models"])
+        UC28(["Score customers"])
+        UC29(["Deliver or cancel orders"])
+        UC30(["View a customer's history and risk"])
+    end
+
+    Guest --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6
+    Customer --> UC1 & UC2 & UC3 & UC4 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14
+    Admin --> UC20 & UC21 & UC22 & UC23 & UC24 & UC25 & UC26 & UC27 & UC28 & UC29 & UC30
+    Scheduler --> UC28
+    UC28 -. "includes when automation is on" .-> UC23
+    UC10 -. "may include" .-> UC13

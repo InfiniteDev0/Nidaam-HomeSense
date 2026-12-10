@@ -1,0 +1,43 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Java
+target/
+*.class
+*.log
+hs_err_pid*
+
+# Node and Next.js
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Runtime and packaging output
+logs/
+dist/
+submission/
+*.zip
+study/
+photos/incoming/
+
+# IDE and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Personal notes stay local: README files are the only Markdown shared
+*.md
+!README.md
+
+# Hidden tool folders, apart from GitHub settings
+.*/
+!.github/

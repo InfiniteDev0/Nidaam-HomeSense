@@ -1,0 +1,24 @@
+flowchart LR
+    Guest(["Visitor"])
+    Customer(["Customer"])
+
+    subgraph Portal["End-User Portal"]
+        direction TB
+        UC1(["Browse by room, price and tags"])
+        UC2(["Search products"])
+        UC3(["View details, stock and ratings"])
+        UC4(["View similar items"])
+        UC5(["Register"])
+        UC6(["Sign in"])
+        UC7(["View Recommended For You"])
+        UC8(["Manage profile and preferences"])
+        UC9(["Manage cart"])
+        UC10(["Simulate checkout"])
+        UC11(["View order history"])
+        UC12(["Write a verified review"])
+        UC13(["Redeem a discount alert"])
+        UC14(["Save items to a wishlist"])
+    end
+
+    Guest --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6
+    Customer --> UC1 & UC2 & UC3 & UC4 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14

@@ -1,0 +1,55 @@
+erDiagram
+    USERS ||--o| CUSTOMER_PROFILES : has
+    USERS ||--o{ USER_PREFERRED_CATEGORIES : states
+    USERS ||--o{ USER_DEVICES : "signs in from"
+    USERS ||--o| CUSTOMER_METRICS : accumulates
+    USERS ||--o{ WISHLIST_ITEMS : saves
+
+    USERS {
+        bigint id PK
+        varchar email UK
+        varchar password_hash
+        varchar full_name
+        varchar role
+        boolean enabled
+        int failed_login_attempts
+        datetime locked_until
+        datetime created_at
+        datetime last_login_at
+    }
+    CUSTOMER_PROFILES {
+        bigint user_id PK, FK
+        varchar gender
+        date date_of_birth
+        varchar marital_status
+        varchar phone
+        varchar address_line
+        varchar city
+    }
+    USER_PREFERRED_CATEGORIES {
+        bigint user_id PK, FK
+        varchar category PK
+    }
+    USER_DEVICES {
+        bigint id PK
+        bigint user_id FK
+        char device_key_hash
+        varchar device_type
+        varchar browser
+        varchar os
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+    CUSTOMER_METRICS {
+        bigint user_id PK, FK
+        int total_orders
+        decimal total_spent
+        decimal avg_order_value
+        int offers_redeemed
+        datetime last_order_at
+    }
+    WISHLIST_ITEMS {
+        bigint user_id PK, FK
+        varchar product_id PK
+        datetime added_at
+    }
